@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Python Terminal – Level 4</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Consolas, monospace;
+}
+
+body {
+    background: black;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+}
+
+/* LEFT SIDE */
+.left {
+    width: 25%;
+    background: black;
+    border-right: 2px solid #00eaff;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+}
+
+.left img {
+    width: 100%;
+    border: 2px solid #008cff;
+    box-shadow: 0 0 15px #008cff;
+    border-radius: 5px;
+}
+
+.left .text-box {
+    margin-top: 15px;
+    border: 1px solid #00eaff;
+    color: #00eaff;
+    padding: 10px;
+    font-size: 18px;
+    background: #000;
+    height: 200px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+}
+
+/* RIGHT SIDE */
+.right {
+    width: 75%;
+    background: #0d0d0d;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* EDITOR */
+#editor {
+    flex: 1;
+    background: #111;
+    color: #00eaff;
+    border: 2px solid #00eaff;
+    padding: 10px;
+    outline: none;
+    resize: none;
+    font-size: 16px;
+    border-radius: 5px;
+}
+
+/* RUN BUTTON */
+#runBtn {
+    margin-top: 10px;
+    margin-left: auto;
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+#runBtn:hover {
+    background: #0aa2ff;
+}
+
+/* OUTPUT ROW */
+.output-row {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.output-box {
+    flex: 1;
+    height: 220px;
+    background: #000;
+    color: #00eaff;
+    border: 2px solid #00eaff;
+    padding: 12px;
+    white-space: pre-wrap;
+    overflow-y: auto;
+    border-radius: 5px;
+}
+
+/* NEXT BUTTON */
+#nextBtn {
+    display: none;
+    margin-top: 15px;
+    background: #00c853;
+    color: black;
+    padding: 12px 30px;
+    font-size: 20px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+#nextBtn:hover {
+    background: #00e676;
+}
+</style>
+</head>
+<body>
+
+<!-- LEFT SIDE -->
+<div class="left">
+    <img src="nurce.png" alt="Image">
+    <div class="text-box">
+LEVEL 4: Student Result System
+
+The grading system is incomplete.
+
+Rules:
+• Calculate average
+• Assign grade (A/B/C/F)
+• Check attendance eligibility
+• Determine PASS or FAIL
+• Output must match EXACTLY
+
+Hint:
+Use variables.
+Use if-elif conditions.
+Use f-strings carefully.
+    </div>
+</div>
+
+<!-- RIGHT SIDE -->
+<div class="right">
+
+<textarea id="editor" spellcheck="false">
+all the best, investigator! Use your coding skills to complete the student result system. Remember to follow the rules and hints carefully. The output must match exactly to pass this level. Good luck!
+</textarea>
+
+<button id="runBtn">Run Code</button>
+
+<div class="output-row">
+    <div id="output" class="output-box">Output will appear here...</div>
+
+    <div id="expected" class="output-box">Enter Student Name: Arun
+Enter Maths Mark: 78
+Enter Science Mark: 65
+Enter English Mark: 82
+Attendance Percentage: 88
+RESULT SUMMARY
+Average Marks        : 75.0
+Grade                : B
+Attendance Status    : Eligible for Exam
+Performance Level    : Good
+FINAL RESULT: PASS</div>
+</div>
+
+<button id="nextBtn" onclick="window.location.href='lavel4fainal.html'">
+Next Level →
+</button>
+
+</div>
+
+<script>
+document.getElementById("runBtn").addEventListener("click", () => {
+
+    const code = document.getElementById("editor").value;
+    const expectedText = document.getElementById("expected").innerText.trim();
+
+    // 🔒 CHEAT DETECTION
+    if (
+        code.includes("Enter Student Name: Arun") ||
+        code.includes("FINAL RESULT: PASS") && !code.includes("if")
+    ) {
+        document.getElementById("output").innerText =
+            "❌ Cheating detected!\nUse logic and conditions.";
+        return;
+    }
+
+    fetch("http://127.0.0.1:5000/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("output").innerText = data.output;
+
+        const actual = data.output.trim();
+
+        if (actual === expectedText) {
+            document.getElementById("nextBtn").style.display = "block";
+        }
+
+    })
+    .catch(() => {
+        document.getElementById("output").innerText =
+            "Error: Cannot connect to Python server.";
+    });
+});
+</script>
+
+</body>
+</html>

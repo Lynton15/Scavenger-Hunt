@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Investigation Zone</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    font-family:'Courier New', monospace;
+    background:black;
+    color:#00ffff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-height:100vh;
+    transition:0.4s;
+}
+
+body.blink{
+    animation: endBlink 0.6s 2;
+}
+
+@keyframes endBlink{
+    0%{background:black;}
+    50%{background:#00ffff;}
+    100%{background:black;}
+}
+
+h1{
+    margin-top:30px;
+    font-size:42px;
+    text-shadow:0 0 15px #00ffff,0 0 30px #00ffff;
+}
+
+#investigation-zone{
+    display:flex;
+    justify-content:space-between;
+    width:90%;
+    margin-top:50px;
+}
+
+.zone{
+    width:45%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.zone img{
+    width:280px;
+    border-radius:12px;
+    border:2px solid #00ffff;
+    box-shadow:0 0 20px #00ffff;
+    transition:0.4s;
+}
+
+.zone img.active{
+    box-shadow:0 0 30px #00ffff,0 0 60px #00ffff;
+    transform:scale(1.03);
+}
+
+.text-box{
+    margin-top:15px;
+    width:100%;
+    min-height:170px;
+    padding:15px;
+    border:1px solid #00ffff;
+    box-shadow: inset 0 0 15px #00ffff;
+    background:black;
+    font-size:18px;
+    white-space:pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<h1>INVESTIGATION ZONE</h1>
+
+<div id="investigation-zone">
+
+    <!-- SUSPECT -->
+    <div class="zone">
+        <img src="nurce.png" id="suspect-img">
+        <div class="text-box" id="suspect-text"></div>
+    </div>
+
+    <!-- INVESTIGATOR -->
+    <div class="zone">
+        <img src="inversticater.png" id="investigator-img">
+        <div class="text-box" id="investigator-text"></div>
+    </div>
+
+</div>
+
+<script>
+const investigatorStory = [
+    "Hello John, I have cracked the code,\n\nso cooperate for my investigation.",
+
+    "Can you tell me where you were on Saturday?",
+
+    "Hey, I want the exact location.",
+
+    "Oh, sorry for your loss. Thanks for cooperating."
+];
+
+const suspectStory = [
+    "Ok, now it's your time, so you may start your questions.",
+
+    "On Saturday, I was on half-day leave due to my personal reason.",
+
+    "My relatives informed me that my grandmother had passed away,\n\nso I went to Mexico.",
+
+    "It's ok Sir."
+];
+
+let step = 0;
+let turn = "investigator";
+let typing = false;
+let conversationEnded = false;
+let spaceCount = 0;
+
+const suspectImg = document.getElementById("suspect-img");
+const investigatorImg = document.getElementById("investigator-img");
+const suspectText = document.getElementById("suspect-text");
+const investigatorText = document.getElementById("investigator-text");
+
+function resetGlow(){
+    suspectImg.classList.remove("active");
+    investigatorImg.classList.remove("active");
+}
+
+function typeEffect(text, element, img){
+    typing = true;
+    element.innerText = "";
+    let i = 0;
+    resetGlow();
+    img.classList.add("active");
+
+    function type(){
+        if(i < text.length){
+            element.innerText += text.charAt(i);
+            i++;
+            setTimeout(type, 25);
+        } else {
+            typing = false;
+        }
+    }
+    type();
+}
+
+function showText(){
+    if(turn === "investigator"){
+        suspectText.innerText = "";
+        typeEffect(investigatorStory[step] || "", investigatorText, investigatorImg);
+    } else {
+        investigatorText.innerText = "";
+        typeEffect(suspectStory[step] || "", suspectText, suspectImg);
+    }
+}
+
+showText();
+
+document.addEventListener("keydown", e=>{
+
+    if(e.code === "Space" && !typing){
+
+        // If conversation finished → handle double space redirect
+        if(conversationEnded){
+            spaceCount++;
+
+            if(spaceCount === 1){
+                investigatorText.innerText = 
+                "\n\n> Press SPACE again to continue...";
+            }
+
+            if(spaceCount === 2){
+                window.location.href = "level5intro.html"; 
+                // Change to your next HTML file
+            }
+
+            return;
+        }
+
+        // Normal dialogue switching
+        if(turn === "investigator"){
+            turn = "suspect";
+        } else {
+            turn = "investigator";
+            step++;
+        }
+
+        if(step >= investigatorStory.length){
+            document.body.classList.add("blink");
+            conversationEnded = true;
+            return;
+        }
+
+        showText();
+    }
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Story</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+        background: #000;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+    }
+
+    /* IMAGE */
+    #sceneImg {
+        position: absolute;
+        top: 43%;
+        left: 50%;
+        width: 50vw;
+        transform: translate(-50%, -50%);
+        border: 4px solid #00f2ff;
+        box-shadow: 0 0 20px #00eaff;
+    }
+
+    /* NAME TAG (NO BORDER) */
+    #nameTag {
+        position: absolute;
+        bottom: 230px;  /* lifted slightly */
+        left: 40px;
+        font-size: 26px;
+        padding: 8px 0px;
+        background: transparent;
+        color: white;
+        width: auto;
+        display: inline-block;
+        text-shadow: 0 0 18px currentColor;
+    }
+
+    /* DIALOGUE BOX */
+    #dialogueBox {
+        position: absolute;
+        bottom: 55px; /* lifted to avoid overlap */
+        left: 40px;
+        width: 70%;
+        height: 230px; /* MORE HEIGHT to stop overlap */
+        overflow: hidden;
+        color: #00f2ff;
+        font-size: 24px;
+        line-height: 32px;
+        white-space: pre-line; /* allows stacked lines */
+        text-shadow: 0 0 10px #00eaff;
+    }
+
+    /* CURSOR */
+    #cursor {
+        display: inline-block;
+        width: 14px;
+        animation: blink 0.6s infinite;
+    }
+    @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
+    }
+
+    /* NEXT HINT */
+    #nextHint {
+        position: absolute;
+        bottom: 10px;
+        right: 30px;
+        color: #00f2ff;
+        font-size: 18px;
+        text-shadow: 0 0 10px #00eaff;
+        opacity: 0.5;
+        animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+        0% { opacity: 0.4; }
+        50% { opacity: 1; }
+        100% { opacity: 0.4; }
+    }
+</style>
+</head>
+
+<body>
+
+<img id="sceneImg">
+
+<div id="nameTag"></div>
+
+<div id="dialogueBox">
+    <span id="dialogueText"></span><span id="cursor">█</span>
+</div>
+
+<div id="nextHint">Press SPACE for next →</div>
+
+<script>
+/* ---- SCENES ---- */
+const scenes = [
+    {
+        img: "slide1.png",
+        text: [
+            "Biker: Dark, quiet road… just me and the mist.",
+            "Biker: Man, it's way too early for this… need coffee.",
+            "Biker: …What the—? Is that someone on the road?",
+            "Biker: Hey! You okay? …Hello?",
+            "Biker: Oh no… this looks bad."
+        ]
+    },
+    {
+        img: "slide2.png",
+        text: [
+            "911: 911, what's your emergency?",
+            "Biker: I'm out on County Road 12 near the old mill.",
+            "Biker: I think I found a body on the side of the road.",
+            "911: Stay calm. Officers are on the way.",
+            "Biker: Please hurry."
+        ]
+    },
+    {
+        img: "slide3.png",
+        text: [
+            "Police: Morning. Are you the one who called?",
+            "Biker: Yeah. I found them right over there.",
+            "Police: Thank you. We'll take it from here.",
+            "Officer: Secure the scene. Call investigators.",
+            "Police: Already on it."
+        ]
+    },
+    {
+        img: "slide4.jpeg",
+        text: [
+            "Biker: (thinking) At least help is here…",
+            "Narrator: Police lights flicker across the wet road.",
+            "Biker: Something feels off…",
+            "Narrator: The investigation is just beginning."
+        ]
+    }
+];
+
+/* SPEAKER COLORS */
+const speakerColors = {
+    "Biker": "#00eaff",
+    "911": "#ff4d4d",
+    "Police": "#ffe066",
+    "Officer": "#ffe066",
+    "Narrator": "#ffffff"
+};
+
+let sceneIndex = 0;
+let lineIndex = 0;
+let endClicks = 0;
+let lastSpeaker = "";
+
+const img = document.getElementById("sceneImg");
+const nameTag = document.getElementById("nameTag");
+const dialogueText = document.getElementById("dialogueText");
+const nextHint = document.getElementById("nextHint");
+
+/* ---- TYPE TEXT ---- */
+function typeWords(line, callback) {
+    const parts = line.split(":");
+    const speaker = parts[0].trim();
+    const message = parts.slice(1).join(":").trim();
+
+    /* UPDATE NAME TAG */
+    nameTag.textContent = speaker;
+    nameTag.style.color = speakerColors[speaker] || "#00eaff";
+    nameTag.style.textShadow = `0 0 18px ${speakerColors[speaker]}`;
+
+    /* If same speaker → add new line instead of clearing */
+    if (speaker !== lastSpeaker) {
+        dialogueText.textContent = "";
+    } else {
+        dialogueText.textContent += "\n";
+    }
+
+    lastSpeaker = speaker;
+
+    /* TYPE EFFECT (word by word) */
+    const words = message.split(" ");
+    let i = 0;
+
+    function showWord() {
+        dialogueText.textContent += words[i] + " ";
+        i++;
+
+        if (i < words.length) {
+            setTimeout(showWord, 50);
+        } else {
+            callback && callback();
+        }
+    }
+
+    dialogueText.style.color = speakerColors[speaker] || "#00eaff";
+    showWord();
+}
+
+/* ---- LOAD NEW SCENE ---- */
+function loadScene() {
+    let s = scenes[sceneIndex];
+    img.src = s.img;
+    lineIndex = 0;
+    lastSpeaker = "";
+    typeWords(s.text[lineIndex]);
+}
+
+loadScene();
+
+/* ---- NEXT PAGE ---- */
+function goNextPage() {
+    window.location.href = "levelone.html";
+}
+
+/* ---- SPACE KEY ---- */
+document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space") return;
+    e.preventDefault();
+
+    const s = scenes[sceneIndex];
+
+    if (sceneIndex < scenes.length - 1) {
+        if (lineIndex < s.text.length - 1) {
+            lineIndex++;
+            typeWords(s.text[lineIndex]);
+        } else {
+            sceneIndex++;
+            lastSpeaker = "";
+            loadScene();
+        }
+        return;
+    }
+
+    if (lineIndex < s.text.length - 1) {
+        lineIndex++;
+        typeWords(s.text[lineIndex]);
+        return;
+    }
+
+    endClicks++;
+
+    if (endClicks === 1) {
+        nextHint.textContent = "Press SPACE again to continue →";
+    } else if (endClicks === 2) {
+        goNextPage();
+    }
+});
+</script>
+
+</body>
+</html>

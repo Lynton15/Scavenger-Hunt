@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Level 1 – Python Debugging Challenge</title>
+
+<style>
+* {margin:0; padding:0; box-sizing:border-box; font-family:Consolas, monospace;}
+body {background:black; height:100vh; display:flex; overflow:hidden;}
+
+/* LEFT SIDE */
+.left {
+    width:25%;
+    background:black;
+    border-right:2px solid #00eaff;
+    padding:15px;
+    display:flex;
+    flex-direction:column;
+}
+.left img {
+    width:100%;
+    border:2px solid #008cff;
+    box-shadow:0 0 15px #008cff;
+    border-radius:5px;
+}
+.left .text-box {
+    margin-top:15px;
+    border:1px solid #00eaff;
+    color:#00eaff;
+    padding:10px;
+    font-size:18px;
+    background:#000;
+    height:200px;
+    overflow-y:auto;
+    white-space:pre-wrap;
+}
+
+/* RIGHT SIDE */
+.right {
+    width:75%;
+    padding:15px;
+    background:#0d0d0d;
+    display:flex;
+    flex-direction:column;
+}
+
+/* EDITOR */
+#editor {
+    flex:1;
+    background:#111;
+    color:#00eaff;
+    border:2px solid #00eaff;
+    padding:10px;
+    border-radius:5px;
+    resize:none;
+    outline:none;
+    font-size:16px;
+}
+
+/* RUN BUTTON */
+#runBtn {
+    margin-top:10px;
+    margin-left:auto;
+    background:#007bff;
+    color:white;
+    border:none;
+    padding:10px 25px;
+    font-size:18px;
+    cursor:pointer;
+    border-radius:6px;
+}
+#runBtn:hover {background:#0aa2ff;}
+
+/* OUTPUT ROW */
+.output-row {
+    display:flex;
+    gap:15px;
+    margin-top:15px;
+}
+.output-box {
+    flex:1;
+    height:200px;
+    background:#000;
+    color:#00eaff;
+    border:2px solid #00eaff;
+    border-radius:5px;
+    padding:12px;
+    overflow-y:auto;
+    white-space:pre-wrap;
+}
+
+/* NEXT LEVEL BUTTON */
+#nextBtn {
+    margin-top:15px;
+    display:none;
+    background:#00ff88;
+    color:black;
+    font-weight:bold;
+    padding:10px 25px;
+    border:none;
+    cursor:pointer;
+    border-radius:6px;
+    font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="left">
+    <img src="suspect.png">
+    <div class="text-box">LEVEL 1: Fix the code so the output matches the expected output.
+output--
+No extra lines
+No extra spaces
+No missing spaces!!
+Hint: syntax errors.
+    </div>
+</div>
+
+<div class="right">
+
+<textarea id="editor" spellcheck="false">
+def process_data(data)
+    result = []
+ for item in data
+        if item > 10
+            print("Large item: " item)
+            result.append(item
+        elif item < 0
+            print("Negative value:"  item)
+        else
+            result.append item
+    total = 0
+    for i in range(len(result)
+        total = result[i]
+    avg = total / len(result
+    print("Average value is " avg)
+    return avg
+process_data([5, 12, -3, 8, 20])
+</textarea>
+
+<button id="runBtn">Run Code</button>
+
+<div class="output-row">
+    <div id="output" class="output-box">Output will appear here...</div>
+    <div id="expected" class="output-box">
+Large item: 12
+Negative value: -3
+Large item: 20
+Average value is 11.25
+    </div>
+</div>
+
+<button id="nextBtn" onclick="location.href='levelonefinal.html'">Next Level →</button>
+
+</div>
+
+<script>
+document.getElementById("runBtn").addEventListener("click", () => {
+    const code = document.getElementById("editor").value;
+
+    // CHEAT BLOCK (disallow print-only cheat)
+    if (code.includes("print(") && !code.includes("process_data(")) {
+        document.getElementById("output").innerText =
+            "Cheating detected! You must actually fix the code.";
+        return;
+    }
+
+    fetch("http://127.0.0.1:5000/run", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ code: code })
+    })
+    .then(r => r.json())
+    .then(data => {
+        const out = data.output.trim();
+        document.getElementById("output").innerText = out;
+
+        const expected =
+`Large item: 12
+Negative value: -3
+Large item: 20
+Average value is 11.25`;
+
+        if (out === expected) {
+            document.getElementById("nextBtn").style.display = "block";
+        }
+    })
+    .catch(() => {
+        document.getElementById("output").innerText =
+            "Error connecting to Python server.";
+    });
+});
+</script>
+
+</body>
+</html>

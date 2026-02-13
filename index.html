@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Crime Theme – Scavenger Hunt</title>
+
+<style>
+*{box-sizing:border-box;font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;}
+
+body{
+  margin:0;
+  background:radial-gradient(circle at center,#0a0f1a,#000 70%);
+  color:#00ffea;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+.container{
+  text-align:center;
+  padding:40px 30px;
+  border:1px solid rgba(0,255,234,.3);
+  border-radius:16px;
+  background:rgba(0,0,0,.65);
+  box-shadow:0 0 40px rgba(0,255,234,.3);
+  max-width:720px;
+  width:94%;
+  transform:translateY(-40px);
+}
+
+h1{
+  font-size:2.6rem;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  animation:blink 1s infinite;
+}
+
+@keyframes blink{
+  0%,50%,100%{opacity:1;}
+  25%,75%{opacity:.15;}
+}
+
+.cyber-text{
+  font-size:1.3rem;
+  margin:18px 0;
+  min-height:1.5em;
+  text-shadow:0 0 8px #00ffea;
+}
+
+.hint{
+  font-size:.95rem;
+  color:#00ffea;
+  margin-top:14px;
+  letter-spacing:1.5px;
+  text-shadow:0 0 6px #00ffea,0 0 12px rgba(0,255,234,.6);
+  animation:pulse 1.4s infinite;
+}
+
+@keyframes pulse{
+  0%,100%{opacity:.4;}
+  50%{opacity:1;}
+}
+
+img{
+  width:160px;
+  border-radius:10px;
+  filter:grayscale(100%) blur(1px);
+  opacity:.25;
+  transition:all 3s ease;
+}
+
+img.vibrant{
+  filter:grayscale(0) blur(0);
+  opacity:1;
+  box-shadow:0 0 30px rgba(0,255,234,.8);
+}
+
+.vanish{animation:vanish .6s forwards;}
+@keyframes vanish{to{opacity:0;transform:scale(.9);}}
+
+.scanlines::before{
+  content:\"\";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.02) 50%,rgba(0,0,0,.08) 50%);
+  background-size:100% 4px;
+  animation:scan 6s linear infinite;
+}
+
+@keyframes scan{from{background-position:0 0;}to{background-position:0 100%;}}
+</style>
+</head>
+
+<body class="scanlines">
+
+<div class="container">
+
+  <h1 id="headline">Scavenger Hunt</h1>
+
+  <div id="cyberText" class="cyber-text">
+    Press SPACEBAR to begin the hunt...
+  </div>
+
+  <img id="crimeImg"
+    src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=400&q=80">
+
+  <div id="hintText" class="hint">
+    Spacebar = Activate cyber mode
+  </div>
+
+</div>
+
+<script>
+const headline=document.getElementById("headline");
+const cyberText=document.getElementById("cyberText");
+const img=document.getElementById("crimeImg");
+const hint=document.getElementById("hintText");
+
+const cyberMessages=[
+  "ACCESSING DARK NET...",
+  "DECRYPTING CRIME FILES...",
+  "TRACKING DIGITAL FOOTPRINTS...",
+  "SCANNING HIDDEN EVIDENCE...",
+  "CYBER TRACE LOCKED..."
+];
+
+const startMessage="Dear Investigator, Let's start investigating.";
+const finalMessage="Press ENTER button — Start the investigation.";
+
+let activated=false;
+let cyberDone=false;
+
+document.addEventListener("keydown",(e)=>{
+
+  if(e.code==="Space"){
+    e.preventDefault();
+
+    if(!activated){
+      activated=true;
+
+      headline.classList.add("vanish");
+      cyberText.classList.add("vanish");
+
+      setTimeout(()=>{
+        headline.style.display="none";
+        cyberText.classList.remove("vanish");
+        cyberText.textContent=startMessage;
+        hint.textContent="Passing to investigation mode...";
+        setTimeout(startCyberEffect,1400);
+      },600);
+
+      setTimeout(()=>img.classList.add("vibrant"),3000);
+    }
+  }
+
+  if(e.code==="Enter" && cyberDone){
+    enterInvestigationMode();
+  }
+
+});
+
+function startCyberEffect(){
+  let i=0;
+
+  const interval=setInterval(()=>{
+    cyberText.textContent=cyberMessages[i%cyberMessages.length];
+    i++;
+
+    if(i===10){
+      clearInterval(interval);
+      cyberText.textContent=finalMessage;
+      hint.textContent="Press ENTER to continue";
+      cyberDone=true;
+    }
+  },260);
+}
+
+function enterInvestigationMode(){
+  document.body.style.background="radial-gradient(circle at center,#200000,#000 75%)";
+  cyberText.textContent="INVESTIGATION MODE ACTIVE";
+  cyberText.style.fontSize="1.9rem";
+  cyberText.style.letterSpacing="4px";
+  cyberText.style.textShadow="0 0 12px red,0 0 28px rgba(255,0,0,.9)";
+
+  img.style.boxShadow="0 0 45px rgba(255,0,0,.9)";
+  img.style.transform="scale(1.05)";
+
+  hint.textContent="WE SEE THE CASE STUDY ....";
+  hint.style.color="#ff4444";
+  hint.style.textShadow="0 0 10px red,0 0 22px rgba(255,0,0,.9)";
+    // 🔥 Redirect to another page after 3 seconds
+  setTimeout(() => {
+    window.location.href = "intro.html";  // ← change this to your file name
+  }, 3000);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Crime Investigation System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Courier New', monospace;
+}
+
+body{
+    min-height:100vh;
+    background:black;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* BLINK EFFECT */
+body.blink{
+    animation: endBlink 0.6s 2;
+}
+
+@keyframes endBlink{
+    0%{background:black;}
+    50%{background:#00ffff;}
+    100%{background:black;}
+}
+
+/* COMMON CARD */
+.card{
+    width:800px;
+    padding:50px;
+    border:2px solid #00ffff;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 0 40px #00ffff;
+    display:none;
+    opacity:0;
+    transition: opacity 1s;
+}
+
+.card.show{
+    display:block;
+    opacity:1;
+}
+
+/* START SCREEN */
+#start h1{
+    color:#00ffff;
+    font-size:40px;
+    animation: blink 1.5s infinite, glow 2s infinite alternate;
+    text-shadow:0 0 15px #00ffff, 0 0 30px #00ffff;
+}
+
+@keyframes blink{
+    0%{opacity:1;}
+    50%{opacity:0.5;}
+    100%{opacity:1;}
+}
+
+@keyframes glow{
+    0%{text-shadow:0 0 10px #00ffff;}
+    50%{text-shadow:0 0 25px #00ffff;}
+    100%{text-shadow:0 0 10px #00ffff;}
+}
+
+#start p{
+    color:#00ffff;
+    margin-top:20px;
+    white-space: pre-wrap;
+    font-size:22px;
+    text-shadow:0 0 10px #00ffff;
+}
+
+/* SUSPECT SCREEN */
+#suspect h1{
+    color:#00ffff;
+    margin-bottom:20px;
+    font-size:36px;
+    text-shadow:0 0 15px #00ffff, 0 0 30px #00ffff;
+}
+
+.image-box{
+    display:flex;
+    justify-content:center;
+    margin-top:15px;
+}
+
+.image-box img{
+    width:300px;
+    border-radius:12px;
+    border:2px solid #00ffff;
+    box-shadow:0 0 25px #00ffff;
+}
+
+.transmission-box{
+    margin-top:25px;
+    border:1px solid #00ffff;
+    padding:20px;
+    color:#00ffff;
+    background:#000;
+    box-shadow: inset 0 0 20px #00ffff;
+    text-align:left;
+    white-space: pre-wrap;
+    font-size:20px;
+    min-height:150px;
+}
+
+.cursor{
+    display:inline-block;
+    width:12px;
+    animation: blinkCursor 1s infinite, cursorGlow 1.5s infinite alternate;
+}
+
+@keyframes blinkCursor{
+    0%,50%,100% { opacity:1; }
+    25%,75% { opacity:0; }
+}
+
+@keyframes cursorGlow{
+    0%{text-shadow:0 0 5px #00ffff;}
+    50%{text-shadow:0 0 15px #00ffff;}
+    100%{text-shadow:0 0 5px #00ffff;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- START PAGE -->
+<div class="card show" id="start">
+    <h1>Dear Investigator,<br>If you identify the killer, follow the story....</h1>
+    <p id="start-text"></p>
+</div>
+
+<!-- SUSPECT PAGE -->
+<div class="card" id="suspect">
+    <h1>INVESTIGATOR..</h1>
+
+    <div class="image-box">
+        <img src="inversticater.png" alt="Investigator">
+    </div>
+
+    <div class="transmission-box">
+        <span id="text"></span><span class="cursor">█</span>
+    </div>
+</div>
+
+<script>
+
+const startStory = "Final Level...";
+const suspectStory =
+"Hello, Investigator.\n\n" +
+"We have reached the fourth suspect.\n\n" +
+"I am determined to uncover the truth and find the real killer.\n\n" +
+"If you crack the code,\n" +
+"I will reveal the identity of the killer.";
+
+let storyFinished = false;
+let spaceCount = 0;
+
+// TYPEWRITER FUNCTION
+function typeEffect(text, elementId, callback){
+    let index = 0;
+    document.getElementById(elementId).innerHTML = "";
+
+    function type(){
+        if(index < text.length){
+            const char = text.charAt(index);
+            document.getElementById(elementId).innerHTML += 
+                (char === '\n') ? '<br>' : char;
+            index++;
+            setTimeout(type, 35);
+        } 
+        else{
+            storyFinished = true;
+            if(callback) callback();
+        }
+    }
+    type();
+}
+
+// START SEQUENCE
+typeEffect(startStory, 'start-text', ()=>{
+    setTimeout(()=>{
+        document.getElementById("start").classList.remove('show');
+        setTimeout(()=>{
+            document.getElementById("start").style.display = 'none';
+            document.getElementById("suspect").classList.add('show');
+            typeEffect(suspectStory, 'text');
+        }, 1000);
+    }, 1500);
+});
+
+// SPACE BAR CONTROL
+document.addEventListener("keydown", function(e){
+
+    if(e.code === "Space" && storyFinished){
+        spaceCount++;
+
+        if(spaceCount === 2){
+            document.body.classList.add("blink");
+
+            setTimeout(()=>{
+                window.location.href = "terminal5.html"; // 🔥 change this
+            }, 800);
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>

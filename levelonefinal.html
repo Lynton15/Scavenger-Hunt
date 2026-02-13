@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Investigation Zone</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    font-family:'Courier New', monospace;
+    background:black;
+    color:#00ffff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-height:100vh;
+    transition:0.4s;
+}
+
+body.blink{
+    animation: endBlink 0.6s 2;
+}
+
+@keyframes endBlink{
+    0%{background:black;}
+    50%{background:#00ffff;}
+    100%{background:black;}
+}
+
+h1{
+    margin-top:30px;
+    font-size:42px;
+    text-shadow:0 0 15px #00ffff,0 0 30px #00ffff;
+}
+
+/* ZONE LAYOUT */
+#investigation-zone{
+    display:flex;
+    justify-content:space-between;
+    width:90%;
+    margin-top:50px;
+}
+
+.zone{
+    width:45%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.zone img{
+    width:280px;
+    border-radius:12px;
+    border:2px solid #00ffff;
+    box-shadow:0 0 20px #00ffff;
+    transition:0.4s;
+}
+
+.zone img.active{
+    box-shadow:0 0 30px #00ffff,0 0 60px #00ffff;
+    transform:scale(1.03);
+}
+
+.text-box{
+    margin-top:15px;
+    width:100%;
+    min-height:170px;
+    padding:15px;
+    border:1px solid #00ffff;
+    box-shadow: inset 0 0 15px #00ffff;
+    background:black;
+    font-size:18px;
+    white-space:pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<h1>INVESTIGATION ZONE</h1>
+
+<div id="investigation-zone">
+
+    <!-- SUSPECT -->
+    <div class="zone">
+        <img src="suspect.png" id="suspect-img">
+        <div class="text-box" id="suspect-text"></div>
+    </div>
+
+    <!-- INVESTIGATOR -->
+    <div class="zone">
+        <img src="inversticater.png" id="investigator-img">
+        <div class="text-box" id="investigator-text"></div>
+    </div>
+
+</div>
+
+<script>
+const investigatorStory = [
+    "Hello Bill. I have crack this code. Now, you must cooperate fully with me. First tell me about yourself. Then tell me what really happened the day.....",
+    "Okay Bill, on Sunday night, which places did you visit?",
+    "Thanks for your cooperation, Bill."
+];
+
+const suspectStory = [
+    "Great work Investigator. I am Bill, the husband of Mary.\n\nI am an army commander. Due to some misunderstandings, my wife and I were separated.\n\nOn weekdays, our children stay at my wife's house, and on weekends, they stay with me.\n\nLast week, I went to drop the children at her house at 11 PM, but she was not there. So, I brought the children back to my home. That was the incident.",
+    "I dropped my friend at his house at 8 PM. After that, I went to pick up my children from Mary's house.\n\nShe was not present there, so I brought my children back home.\n\nThese are the only two reasons I went out that night.",
+    "Thank you, sir."
+];
+
+let step = 0;
+let turn = "investigator";
+let typing = false;
+let storyFinished = false;
+let spacePressCount = 0;
+
+function resetGlow(){
+    suspectImg.classList.remove("active");
+    investigatorImg.classList.remove("active");
+}
+
+function typeEffect(text, element, img){
+    typing = true;
+    element.innerText = "";
+    let i = 0;
+    resetGlow();
+    img.classList.add("active");
+
+    function type(){
+        if(i < text.length){
+            element.innerText += text.charAt(i);
+            i++;
+            setTimeout(type, 25);
+        }else{
+            typing = false;
+        }
+    }
+    type();
+}
+
+function showText(){
+    if(turn === "investigator"){
+        suspectText.innerText = "";
+        typeEffect(investigatorStory[step] || "", investigatorText, investigatorImg);
+    }else{
+        investigatorText.innerText = "";
+        typeEffect(suspectStory[step] || "", suspectText, suspectImg);
+    }
+}
+
+const suspectImg = document.getElementById("suspect-img");
+const investigatorImg = document.getElementById("investigator-img");
+const suspectText = document.getElementById("suspect-text");
+const investigatorText = document.getElementById("investigator-text");
+
+showText();
+
+document.addEventListener("keydown", e => {
+    if(e.code === "Space" && !typing){
+
+        // IF STORY IS FINISHED → TWO SPACE PRESSES TO GO NEXT PAGE
+        if(storyFinished){
+            spacePressCount++;
+            if(spacePressCount === 2){
+                window.location.href = "level2intro.html";  
+            }
+            return;
+        }
+
+        // NORMAL STORY PROGRESSION
+        if(turn === "investigator"){
+            turn = "suspect";
+        }else{
+            turn = "investigator";
+            step++;
+        }
+
+        // IF STORY ENDS
+        if(step >= investigatorStory.length){
+            document.body.classList.add("blink");
+            storyFinished = true;
+            return;
+        }
+
+        showText();
+    }
+});
+</script>
+
+</body>
+</html>
